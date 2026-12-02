@@ -1,0 +1,52 @@
+{
+  "name": "placegraph-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that turns Google Maps data into a knowledge graph: competitor clusters from People Also Search For, territory leads, site selection, review response tracking and CRM matching.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "placegraph-mcp": "dist/stdio.js"
+  },
+  "main": "dist/server.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/stdio.js",
+    "prepare": "tsc -p tsconfig.json"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "google-maps",
+    "knowledge-graph",
+    "competitive-intelligence",
+    "lead-generation",
+    "apify"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "graphology": "^0.26.0",
+    "graphology-communities-louvain": "^2.0.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "graphology-types": "^0.24.8",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xlearner/placegraph-mcp.git"
+  },
+  "mcpName": "io.github.0xlearner/placegraph-mcp"
+}
