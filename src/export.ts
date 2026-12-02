@@ -41,9 +41,17 @@ const cypherString = (v: unknown) => (v === null || v === undefined ? "null" : t
 export function exportGraph(
   graph: PasGraph,
   format: ExportFormat,
-  opts: { offCategory?: boolean; membership?: Map<string, number>; maxMermaidNodes?: number } = {},
+  opts: {
+    offCategory?: boolean;
+    membership?: Map<string, number>;
+    maxMermaidNodes?: number;
+    focus?: { center: string; members: Set<string> };
+  } = {},
 ): string {
-  const ok = keep(graph, opts.offCategory ?? false);
+  const kept = keep(graph, opts.offCategory ?? false);
+  // focus: a place and its neighbourhood; the centre stays even if it is off-category
+  const f = opts.focus;
+  const ok = f ? (n: string) => n === f.center || (f.members.has(n) && kept(n)) : kept;
   const ns = nodes(graph, ok, opts.membership);
   const es = edges(graph, ok);
   switch (format) {

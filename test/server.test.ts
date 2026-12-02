@@ -64,6 +64,12 @@ describe("competitor graph flow", () => {
     const houndstooth = r.body.result.anchors[0].place_id;
     const alt = await call("alternatives", { job_id: jobId, place_id: houndstooth });
     expect(alt.body.alternatives.length).toBeGreaterThan(5);
+    // same clustering as the graph summary (it used to include off-category places)
+    const mine = r.body.result.communities.list.find((c: any) => c.members.some((m: any) => m.place_id === houndstooth));
+    expect(alt.body.place.community).toBe(mine.id);
+    const focus: any = await client.callTool({ name: "export_graph", arguments: { job_id: jobId, format: "mermaid", focus_place_id: houndstooth } });
+    expect(focus.isError).toBeFalsy();
+    expect(focus.content[0].text).toContain("Houndstooth Coffee");
     // export is plain text, not JSON
     const res: any = await client.callTool({ name: "export_graph", arguments: { job_id: jobId, format: "cypher" } });
     expect(res.content[0].text).toContain("PEOPLE_ALSO_SEARCH");

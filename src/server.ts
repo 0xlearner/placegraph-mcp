@@ -183,6 +183,7 @@ export function createServer(opts: ServerOptions): McpServer {
           seed_categories: [...built.seedCategories],
           off_category_nodes: offNodes,
           seeds_without_pas: built.seedsWithoutPas,
+          pas_far_dropped: built.farDropped, // PAS entries over 50 km from the listing place (other cities' branches), left out
           anchors: anchors(built.graph, { offCategory: off, limit: 10 }),
           communities: { count: comms.count, modularity: comms.modularity, list: comms.communities, contested: comms.contested },
           notes: [
@@ -245,6 +246,11 @@ export function createServer(opts: ServerOptions): McpServer {
             "saturation_index = median over competitors of their mean occupancy in open hours (0-100, Google's popular times)",
             "popular times exist only for some places: check popular_times_coverage",
             "distances are straight-line from the candidate; walk_times(job_id) adds walking routes",
+          ],
+          next: [
+            "walk_times(job_id, nearest): new runs, about $0.006 per route",
+            "review_responses(places: competitor place_ids): new runs, about $0.05 per place at 100 reviews",
+            "find_places(job_id, ...): free, filters what this job collected",
           ],
         };
       }
@@ -700,7 +706,8 @@ export function createServer(opts: ServerOptions): McpServer {
         await requireFinished(client, job);
         const { graph } = await graphOf(client, job);
         if (!graph.hasNode(a.place_id)) return fail("That place_id is not in this job's graph.");
-        const comms = communities(graph, { offCategory: true });
+        // same graph as the job's summary, so community ids match competitor_graph's
+        const comms = communities(graph, { offCategory: job.params.include_off_category === true });
         const me = graph.getNodeAttributes(a.place_id);
         const near = neighbourhood(graph, a.place_id, a.hops ?? 1).slice(0, a.limit ?? 15);
         return text({
@@ -769,11 +776,13 @@ export function createServer(opts: ServerOptions): McpServer {
     {
       title: "Export the PAS graph",
       description:
-        "Export a finished competitor_graph or enrich_leads job's graph: json (nodes/edges), graphml (Gephi, yEd), cypher (paste into Neo4j Browser or cypher-shell), mermaid (small graphs). Nodes carry their community. Free.",
+        "Export a finished competitor_graph or enrich_leads job's graph: json (nodes/edges), graphml (Gephi, yEd), cypher (paste into Neo4j Browser or cypher-shell), mermaid (small graphs). Nodes carry their community (same ids as competitor_graph). focus_place_id exports one place's neighbourhood only, e.g. a mermaid diagram of a shop and its competitors. Free.",
       inputSchema: {
         job_id: z.string(),
         format: z.enum(["json", "graphml", "cypher", "mermaid"]),
-        include_off_category: z.boolean().optional().describe("Default false"),
+        include_off_category: z.boolean().optional().describe("Default: the job's setting (false)"),
+        focus_place_id: z.string().optional().describe("Only this place and its neighbours"),
+        focus_hops: z.number().int().min(1).max(2).optional().describe("Neighbourhood size for focus_place_id (default 1)"),
       },
       annotations: { title: "Export the PAS graph", ...READ_TOOL },
     },
@@ -783,9 +792,15 @@ export function createServer(opts: ServerOptions): McpServer {
         const client = apify();
         await requireFinished(client, job);
         const { graph } = await graphOf(client, job);
-        const off = a.include_off_category ?? false;
+        const off = a.include_off_category ?? job.params.include_off_category === true;
         const { membership } = communities(graph, { offCategory: off });
-        return { content: [{ type: "text" as const, text: exportGraph(graph, a.format as ExportFormat, { offCategory: off, membership }) }] };
+        let focus: { center: string; members: Set<string> } | undefined;
+        if (a.focus_place_id) {
+          if (!graph.hasNode(a.focus_place_id)) return fail("focus_place_id is not in this job's graph.");
+          const members = new Set(neighbourhood(graph, a.focus_place_id, a.focus_hops ?? 1).map((n) => n.place_id));
+          focus = { center: a.focus_place_id, members };
+        }
+        return { content: [{ type: "text" as const, text: exportGraph(graph, a.format as ExportFormat, { offCategory: off, membership, focus }) }] };
       } catch (e) {
         return fail(String((e as Error).message));
       }

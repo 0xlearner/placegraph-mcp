@@ -166,10 +166,30 @@ export function normAddress(a: string | null | undefined): string | null {
   return s || null;
 }
 
-/** First "number street" part of an address, normalized (e.g. "201 w 5th st"). */
+const STREET_TYPES = new Set(["st", "ave", "blvd", "rd", "dr", "ln", "way", "ct", "pl", "pkwy", "hwy", "cir", "trl", "ter", "sq", "loop", "expy", "fwy", "plz"]);
+
+/**
+ * Match key for the "number street" part of an address: house number and street
+ * name, cut at the street type ("201 West 5th Street Suite 175" and "201 W 5th
+ * St Ste 175" -> "201 w 5th"; "1601 South Lamar" and "1601 S Lamar Blvd" ->
+ * "1601 s lamar"). Units in any style (Ste, #365, LR 160) come after the type and drop.
+ */
 export function streetLine(a: string | null | undefined): string | null {
-  const n = normAddress(a?.split(",")[0]);
-  return n && /\d/.test(n) ? n : null;
+  // the first comma part with a house number ("Corazón, 1000 E 5th St" -> the second)
+  const part = (a ?? "").split(",").find((p) => /\d/.test(p) && !/^\s*[a-z]{2}\s+\d{5}/i.test(p));
+  const n = normAddress(part);
+  if (!n) return null;
+  const tokens = n.split(" ");
+  const start = tokens.findIndex((t) => /^\d+[a-z]?(-\d+)?$/.test(t)); // the house number
+  if (start < 0) return null;
+  const out = [tokens[start]];
+  for (const t of tokens.slice(start + 1)) {
+    if (STREET_TYPES.has(t)) break;
+    out.push(t);
+  }
+  // no street type: drop a trailing unit number ("1717 w 6th 365")
+  while (out.length > 2 && /^\d+$/.test(out[out.length - 1])) out.pop();
+  return out.length > 1 ? out.join(" ") : null;
 }
 
 export function nameTokens(name: string | null | undefined): Set<string> {

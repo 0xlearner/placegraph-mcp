@@ -7,7 +7,7 @@ import { pickLeads, scoreLead, territorySummary } from "../src/leads.js";
 import { keyCoverage, matchRows } from "../src/match.js";
 import { latencyBucket, locationReport } from "../src/responses.js";
 import { candidateReport, nearest, overlap } from "../src/site.js";
-import { categoriesOf, normDomain, normPhone, openAt, openingIntervals, relativeAge, type Place } from "../src/util.js";
+import { categoriesOf, normDomain, normPhone, openAt, openingIntervals, relativeAge, streetLine, type Place } from "../src/util.js";
 import { fixture, META } from "./helpers.js";
 
 const coffee = fixture("coffee_pas");
@@ -43,6 +43,19 @@ describe("util", () => {
     expect(openAt(p, 23 * 60, ["thursday"])).toBe(true);
     expect(openAt(p, 60, ["friday"])).toBe(true); // past midnight from Thursday
     expect(openAt(p, 9 * 60, ["thursday"])).toBe(false);
+  });
+
+  it("keys street addresses the same whatever the unit or suffix style", () => {
+    const same = [
+      ["211 Walter Seaholm Dr", "211 Walter Seaholm Dr LR 160, Austin, TX 78701, United States"],
+      ["201 West 5th Street Suite 175", "201 W 5th St Ste 175, Austin, TX 78701"],
+      ["1717 W 6th St #365", "1717 W 6th St Ste 365, Austin, TX 78703"],
+      ["1601 South Lamar", "1601 S Lamar Blvd, Austin, TX 78704"],
+      ["1000 E 5th St", "Corazón, 1000 E 5th St. Ste 110, Austin, TX 78702"],
+    ];
+    for (const [a, b] of same) expect(streetLine(a)).toBe(streetLine(b));
+    expect(streetLine("1601 S Lamar Blvd")).not.toBe(streetLine("1509 S Lamar Blvd"));
+    expect(streetLine("Austin, TX 78701, United States")).toBeNull();
   });
 
   it("normalizes phones and domains", () => {
@@ -112,6 +125,27 @@ describe("PAS graph (Austin coffee shops)", () => {
     expect(graphml.startsWith("<?xml")).toBe(true);
     expect(JSON.parse(exportGraph(built.graph, "json")).nodes.length).toBeGreaterThan(100);
     expect(() => exportGraph(built.graph, "mermaid")).toThrow(/small graphs/);
+  });
+
+  it("exports one place's neighbourhood as a small diagram", () => {
+    const houndstooth = anchors(built.graph, { limit: 1 })[0].place_id;
+    const members = new Set(neighbourhood(built.graph, houndstooth, 1).map((n) => n.place_id));
+    const mermaid = exportGraph(built.graph, "mermaid", { focus: { center: houndstooth, members } });
+    expect(mermaid).toContain("Houndstooth Coffee");
+    const lines = mermaid.split("\n").filter((l) => l.includes('["'));
+    expect(lines.length).toBeLessThanOrEqual(members.size + 1);
+    expect(lines.length).toBeGreaterThan(5);
+  });
+
+  it("leaves out PAS entries in other cities (a chain's far branches)", () => {
+    const seed = coffee.find((r) => r.people_also_search?.some((p) => p.place_id && p.coordinates))!;
+    const far = { ...seed.people_also_search!.find((p) => p.place_id && p.coordinates)! };
+    far.place_id = "0xfar:0xbranch";
+    far.coordinates = { lat: 39.97, lng: -75.13 }; // Philadelphia
+    const rows = coffee.map((r) => (r === seed ? { ...r, people_also_search: [...r.people_also_search!, far] } : r));
+    const b = buildPasGraph(rows);
+    expect(b.graph.hasNode("0xfar:0xbranch")).toBe(false);
+    expect(b.farDropped).toBe(built.farDropped + 1);
   });
 });
 

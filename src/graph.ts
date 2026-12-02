@@ -17,7 +17,7 @@ const lm: any = louvainModule;
 const louvain: Louvain =
   typeof lm.default === "function" ? lm.default : typeof lm.default?.default === "function" ? lm.default.default : lm;
 
-import { categoriesOf, median, round, seededRng, type LatLng, type PasEntry, type Place } from "./util.js";
+import { categoriesOf, haversineM, median, round, seededRng, type LatLng, type PasEntry, type Place } from "./util.js";
 
 export interface NodeAttrs {
   place_id: string;
@@ -48,6 +48,7 @@ export interface BuiltGraph {
   seedCategories: Set<string>;
   seedsWithoutPas: string[];
   unresolved: number; // PAS entries without a place_id (joined by nothing)
+  farDropped: number; // PAS entries beyond maxPasKm from the place listing them (a chain's branches in other cities)
 }
 
 function attrs(p: Place | PasEntry, seed: boolean, seedCats: Set<string>): NodeAttrs {
@@ -70,7 +71,8 @@ function attrs(p: Place | PasEntry, seed: boolean, seedCats: Set<string>): NodeA
   };
 }
 
-export function buildPasGraph(rows: Place[]): BuiltGraph {
+export function buildPasGraph(rows: Place[], opts: { maxPasKm?: number } = {}): BuiltGraph {
+  const maxM = (opts.maxPasKm ?? 50) * 1000;
   const seeds = rows.filter((r) => r.place_id);
   const seedCategories = new Set(seeds.flatMap((s) => categoriesOf(s)));
   const graph: PasGraph = new DirectedGraph<NodeAttrs, EdgeAttrs>();
@@ -79,6 +81,7 @@ export function buildPasGraph(rows: Place[]): BuiltGraph {
     else graph.addNode(s.place_id, attrs(s, true, seedCategories));
   }
   let unresolved = 0;
+  let farDropped = 0;
   const seedsWithoutPas: string[] = [];
   for (const s of seeds) {
     const pas = s.people_also_search ?? [];
@@ -89,13 +92,17 @@ export function buildPasGraph(rows: Place[]): BuiltGraph {
         return;
       }
       if (p.place_id === s.place_id) return;
+      if (s.coordinates && p.coordinates && haversineM(s.coordinates, p.coordinates) > maxM) {
+        farDropped++;
+        return;
+      }
       if (!graph.hasNode(p.place_id)) graph.addNode(p.place_id, attrs(p, false, seedCategories));
       if (!graph.hasEdge(s.place_id, p.place_id)) {
         graph.addDirectedEdge(s.place_id, p.place_id, { rank, weight: 1 + (24 - Math.min(rank, 24)) / 24 });
       }
     });
   }
-  return { graph, seedCategories, seedsWithoutPas, unresolved };
+  return { graph, seedCategories, seedsWithoutPas, unresolved, farDropped };
 }
 
 /** Nodes kept for analysis: in-category ones unless `offCategory` is on. */

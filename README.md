@@ -19,6 +19,8 @@ Data comes from the [Google Maps Full Suite](https://apify.com/nextgensda/google
 | **Graph-backed recommendations** | "Best dentist open after 7 pm near downtown, and what else people consider" | `find_places`, `alternatives` |
 | **Entity resolution** | "Match these CRM accounts to their Google Maps listings" | `match_entities` |
 
+**[Worked examples](examples/README.md)**: one per use case, run from a plain prompt in Claude Code, with the tools it picked, its answer and the Apify cost ($0 to $0.47 each).
+
 ### Example: Austin coffee shops (December 2026)
 
 30 coffee shops, up to 24 "people also search for" places each: **209 places, 491 edges, 8 communities** (modularity 0.50).
@@ -38,7 +40,7 @@ You need an [Apify API token](https://console.apify.com/settings/integrations). 
 **Claude Code**
 
 ```bash
-claude mcp add placegraph -e APIFY_TOKEN=apify_api_... -- npx -y placegraph-mcp
+claude mcp add placegraph -e APIFY_TOKEN=apify_api_... -- npx -y github:0xlearner/placegraph-mcp
 ```
 
 **Claude Desktop, Cursor, VS Code** (`mcpServers` config):
@@ -48,7 +50,7 @@ claude mcp add placegraph -e APIFY_TOKEN=apify_api_... -- npx -y placegraph-mcp
   "mcpServers": {
     "placegraph": {
       "command": "npx",
-      "args": ["-y", "placegraph-mcp"],
+      "args": ["-y", "github:0xlearner/placegraph-mcp"],
       "env": { "APIFY_TOKEN": "apify_api_..." }
     }
   }
@@ -56,6 +58,8 @@ claude mcp add placegraph -e APIFY_TOKEN=apify_api_... -- npx -y placegraph-mcp
 ```
 
 Tip: create a token in Apify that is limited to running this actor and reading its datasets.
+
+Not on npm yet: `npx` builds it from GitHub on first use (Node 20+). Or clone it, `npm install`, and point the config at `node /path/to/placegraph-mcp/dist/stdio.js`.
 
 ## Tools
 
@@ -71,7 +75,7 @@ Tip: create a token in Apify that is limited to running this actor and reading i
 | `find_places` | Filter a job's places: text, category, rating, reviews, website/phone, open at a time of day, distance. | no |
 | `alternatives` | A place's neighbours in the graph (1-2 hops): what customers consider instead. | no |
 | `match_entities` | Match your records to a job's places on place id, phone, website domain, street address and name. A shared phone or domain is reported as ambiguous instead of guessed. | no |
-| `export_graph` | Export the graph as `cypher` (Neo4j), `graphml` (Gephi, yEd), `json` or `mermaid`. | no |
+| `export_graph` | Export the graph as `cypher` (Neo4j), `graphml` (Gephi, yEd), `json` or `mermaid`; `focus_place_id` exports one place's neighbourhood. | no |
 
 **Jobs.** Collecting data takes minutes. A tool that starts runs waits up to `wait_s` seconds (default 45). If the runs aren't done by then, it returns a `job_id`, and `job_status(job_id)` returns the result once they finish. Job ids are self-contained: they work in a later conversation too, for as long as Apify keeps the run's data (your Apify plan's data retention).
 
@@ -112,6 +116,7 @@ Colour the nodes by `community` and size them by `listed_by`.
 - **Off-category places.** Panels sometimes list places of other kinds, such as a bar next to a coffee shop or an office next to a dentist. These are left out of the analysis unless you pass `include_off_category`.
 - **Popular times** exist for roughly two in three established businesses, and not for new ones. Site selection reports the coverage for each candidate.
 - **Response times are approximate.** Google gives a review's date exactly, but the owner's reply only as "3 weeks ago". Latency is therefore reported in buckets (same day, within a week, within a month, later), and as `uncertain` when it can't be pinned to one.
+- **Other cities' branches.** A chain's panel can list its branches elsewhere. Entries more than 50 km from the place listing them are left out of the graph (`pas_far_dropped` counts them).
 - **Vacation rentals** that show up in nearby searches (e.g. "Studio with gym and pool") are dropped from site selection.
 - The data is what Google Maps shows publicly. You're responsible for using it in line with applicable laws and Google's terms.
 
