@@ -201,7 +201,12 @@ export function createServer(opts: ServerOptions): McpServer {
           summary: territorySummary(rows),
           join_keys: keyCoverage(rows),
           preview_lowest_rated: pickLeads(rows, { pick: "lowest_rated", n, minReviews: 20 }).map(compactPlace),
-          enrich_cost_20_leads_usd: cost({ "apify-actor-start": 2, place_scraped: 20, pas_place_scraped: 200, search_session_started: 1 }, p),
+          // per lead (10 competitors each) plus a fixed part per enrich_leads call, so a small top_n can be priced
+          enrich_cost_usd: {
+            per_lead: cost({ place_scraped: 1, pas_place_scraped: 10 }, p),
+            fixed: cost({ "apify-actor-start": 2, search_session_started: 1 }, p),
+            example_5_leads: cost({ "apify-actor-start": 2, place_scraped: 5, pas_place_scraped: 50, search_session_started: 1 }, p),
+          },
           next: ["enrich_leads(job_id, pick: lowest_rated|most_reviewed|no_website|fewest_reviews)", "find_places(job_id, ...)", "match_entities(job_id, rows)"],
         };
       }
@@ -335,7 +340,7 @@ export function createServer(opts: ServerOptions): McpServer {
     {
       title: "Territory leads (grid search)",
       description:
-        "Every business of a kind in an area: the area is split into a grid so results go past Google's ~120-per-search cap, deduplicated by place id. Returns a summary (categories, ratings, contact coverage), the lowest-rated leads and join-key coverage. Then enrich_leads adds each lead's competitors. Takes 5-15 min for ~25 cells.",
+        "Every business of a kind in an area: the area is split into a grid so results go past Google's ~120-per-search cap, deduplicated by place id; only places inside the radius are kept and charged. max_places counts those, so it caps cost. Returns a summary (categories, ratings, contact coverage), the lowest-rated leads and join-key coverage. Then enrich_leads adds each lead's competitors. Takes 5-15 min for ~25 cells.",
       inputSchema: {
         query: z.string().min(2).describe("e.g. 'dentist'"),
         location: z.string().min(2).describe("City or 'lat,lng' at the centre of the area"),

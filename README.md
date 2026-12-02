@@ -29,7 +29,7 @@ Data comes from the [Google Maps Full Suite](https://apify.com/nextgensda/google
 
 ### Example: Austin dentists
 
-A grid search (2 km cells, 10 km radius, 25 cells) found **447 unique places (about 390 dental practices)**, where a single Google Maps search stops at about 120. Of the 226 dentists with 50+ reviews, 21 are rated below 4.5. `enrich_leads` compares each of them with the places Google lists next to it. For example, a 4.5-star practice whose competitors have a median of 4.9 gets a high outreach score.
+A grid search (2 km cells, 10 km radius, 25 cells) found **411 unique places inside the circle (362 of them dental)**, where a single Google Maps search stops at about 120. Of the 190 dental practices with 50+ reviews, 13 are rated below 4.5. `enrich_leads` compares each of them with the places Google lists next to it. For example, a 4.5-star practice whose competitors have a median of 4.9 gets a high outreach score.
 
 ## Install
 
@@ -83,9 +83,10 @@ Every tool that starts runs shows its estimate first and refuses to start above 
 |---|---|---|
 | Competitor graph: 30 places, up to 24 competitors each | ~10 min | ~$1.60 |
 | Competitor graph: 30 places, 10 competitors each (default) | — | up to ~$1.00 (estimate) |
-| Grid: 447 dentists, 23 cells | ~12 min | ~$0.96 |
+| Grid: 411 places in 10 km, 25 cells | ~11 min | ~$0.90 |
+| Grid: 56 places in 3 km around downtown, 8 cells | ~4 min | ~$0.16 |
 | Enrich 20 leads, 10 competitors each | ~5 min | ~$0.48 |
-| Site selection, per candidate (20 places, popular times) | ~2-3 min | ~$0.08 |
+| Site selection, per candidate (nearby + wider search, popular times) | ~3-5 min | ~$0.14-0.17 |
 | Walking time, per route | ~10 s | ~$0.006 |
 | Review responses: 5 locations x 100 reviews | ~1 min | ~$0.26 |
 
