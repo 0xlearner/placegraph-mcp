@@ -7,7 +7,7 @@ import { pickLeads, scoreLead, territorySummary } from "../src/leads.js";
 import { keyCoverage, matchRows } from "../src/match.js";
 import { latencyBucket, locationReport } from "../src/responses.js";
 import { candidateReport, nearest, overlap } from "../src/site.js";
-import { categoriesOf, normDomain, normPhone, openAt, openingIntervals, relativeAge, streetLine, type Place } from "../src/util.js";
+import { categoriesOf, normDomain, normPhone, openAt, phonesMatch, openingIntervals, relativeAge, streetLine, type Place } from "../src/util.js";
 import { fixture, META } from "./helpers.js";
 
 const coffee = fixture("coffee_pas");
@@ -58,9 +58,37 @@ describe("util", () => {
     expect(streetLine("Austin, TX 78701, United States")).toBeNull();
   });
 
+  it("keys street addresses in other countries' orders (2026-12-03 probe)", () => {
+    const same = [
+      ["Brückenstraße 2, 10179 Berlin", "Brückenstr. 2, Berlin"],
+      ["C. de los Madrazo, 12, Centro, 28014 Madrid", "C. de los Madrazo 12, Madrid"],
+      ["Av. Rui Barbosa, 70, Coroados - SP, 16260-000", "Av. Rui Barbosa 70"],
+      ["Balabanağa, Fethibey Cd. No:18, 34134 Fatih/İstanbul", "Fethibey Cd. No 18"],
+      ["Rochdelskaya St, 11/5, Moscow, 123022", "Rochdelskaya Street 11/5"],
+      ["Makrigianni 17, Athina 117 42", "Makrigianni 17, Athens"],
+      ["〒160-0022 Tokyo, Shinjuku City, Shinjuku, 3 Chome−7−4 ２F", "3 Chome-7-4"],
+    ];
+    for (const [a, b] of same) expect(streetLine(a)).toBe(streetLine(b));
+    // no street number, or only postcode + city: no key rather than a false one
+    for (const a of ["Adora Cl, Lagos Mainland, Lagos 104102, Lagos", "Business Village - Deira - Dubai", "Lindsay Court, Loampit Vale, London SE13 7LL"]) {
+      expect(streetLine(a)).toBeNull();
+    }
+  });
+
   it("normalizes phones and domains", () => {
-    expect(normPhone("+1 512-713-1099")).toBe("5127131099");
-    expect(normPhone("(512) 713-1099")).toBe("5127131099");
+    expect(normPhone("+1 512-713-1099")).toBe(normPhone("(512) 713-1099"));
+    // Google formats a number for the viewer's country (2026-12-03 probe, 32 countries)
+    for (const [a, b] of [
+      ["030 20619795", "+49 30 20619795"],
+      ["8 (495) 605-07-96", "+7 495 605-07-96"],
+      ["809 6813", "+679 809 6813"],
+      ["0392 337 058", "+84 392 337 058"],
+      ["(212) 388-5040", "+1 212-388-5040"],
+    ]) {
+      expect(phonesMatch(a, b)).toBe(true);
+      expect(normPhone(a)).toBe(normPhone(b));
+    }
+    expect(phonesMatch("030 20619795", "030 20619796")).toBe(false);
     expect(normDomain("https://www.swishsmiles.com/location/downtown")).toBe("swishsmiles.com");
     expect(normDomain("not a url at all")).toBeNull();
   });

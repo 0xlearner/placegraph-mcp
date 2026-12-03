@@ -4,7 +4,7 @@
  * (a practice's dentists, a chain's branches) is a hint, not a match.
  */
 
-import { nameSimilarity, normDomain, normPhone, streetLine, type Place } from "./util.js";
+import { nameSimilarity, normDomain, normPhone, phoneDigits, phonesMatch, streetLine, type Place } from "./util.js";
 
 export interface CrmRow {
   id?: string;
@@ -60,7 +60,7 @@ export function matchRows(places: Place[], rows: CrmRow[]): { results: MatchResu
     const phone = normPhone(row.phone);
     const domain = normDomain(row.website);
     const street = streetLine(row.address);
-    const phoneHits = phone ? byPhone.get(phone) : undefined;
+    const phoneHits = phone ? byPhone.get(phone)?.filter((p) => phonesMatch(row.phone, p.phone)) : undefined;
     const domainHits = domain ? byDomain.get(domain) : undefined;
     add(phoneHits, phoneHits && phoneHits.length > 1 ? "shared_phone" : "phone");
     add(domainHits, domainHits && domainHits.length > 1 ? "shared_domain" : "domain");
@@ -111,7 +111,7 @@ export function matchRows(places: Place[], rows: CrmRow[]): { results: MatchResu
 
 /** How usable each join key is across a set of places. */
 export function keyCoverage(places: Place[]) {
-  const phones = index(places, (p) => normPhone(p.phone));
+  const phones = index(places, (p) => phoneDigits(p.phone)?.slice(-9) ?? null);
   const domains = index(places, (p) => normDomain(p.website));
   const sharedPhones = [...phones.values()].filter((v) => v.length > 1);
   const sharedDomains = [...domains.values()].filter((v) => v.length > 1);

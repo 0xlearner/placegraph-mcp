@@ -122,11 +122,29 @@ export function isRental(p: Place): boolean {
 }
 
 /** Digits of a phone number; North American numbers lose the leading 1. */
-export function normPhone(phone: string | null | undefined): string | null {
-  if (!phone) return null;
-  let d = phone.replace(/\D/g, "");
-  if (d.length === 11 && d.startsWith("1")) d = d.slice(1);
+/**
+ * Phone digits without leading zeros. Google formats a number for the viewer's
+ * country: national from inside it ("030 20619795", "8 (495) 605-07-96"),
+ * international from abroad ("+49 30 20619795"), so neither side's country code
+ * or trunk prefix can be trusted; compare the trailing digits instead.
+ */
+export function phoneDigits(phone: string | null | undefined): string | null {
+  const d = (phone ?? "").replace(/\D/g, "").replace(/^0+/, "");
   return d.length >= 7 ? d : null;
+}
+
+/** Index key for a phone: its last 7 digits (confirm a hit with phonesMatch). */
+export function normPhone(phone: string | null | undefined): string | null {
+  return phoneDigits(phone)?.slice(-7) ?? null;
+}
+
+/** Same number in any format: the last min(9, both lengths) digits agree (at least 7). */
+export function phonesMatch(a: string | null | undefined, b: string | null | undefined): boolean {
+  const x = phoneDigits(a);
+  const y = phoneDigits(b);
+  if (!x || !y) return false;
+  const n = Math.min(9, x.length, y.length);
+  return x.slice(-n) === y.slice(-n);
 }
 
 /** Host without www., lowercased; null when there is no usable URL. */
@@ -150,6 +168,7 @@ const ADDRESS_WORDS: Record<string, string> = {
   parkway: "pkwy",
   highway: "hwy",
   suite: "ste",
+  avenida: "av",
   north: "n",
   south: "s",
   east: "e",
@@ -160,7 +179,7 @@ const ADDRESS_WORDS: Record<string, string> = {
 
 export function normAddress(a: string | null | undefined): string | null {
   if (!a) return null;
-  let s = a.toLowerCase().replace(/[.,#]/g, " ");
+  let s = a.toLowerCase().replace(/[.,#]/g, " ").replace(/stra(ß|ss)e(?!\p{L})/gu, "str"); // Brückenstraße = Brückenstr.
   for (const [w, r] of Object.entries(ADDRESS_WORDS)) s = s.replace(new RegExp(`\\b${w}\\b`, "g"), r);
   s = s.replace(/\b(ste|unit|apt)\s+\S+/g, " ").replace(/\s+/g, " ").trim();
   return s || null;
@@ -168,28 +187,52 @@ export function normAddress(a: string | null | undefined): string | null {
 
 const STREET_TYPES = new Set(["st", "ave", "blvd", "rd", "dr", "ln", "way", "ct", "pl", "pkwy", "hwy", "cir", "trl", "ter", "sq", "loop", "expy", "fwy", "plz"]);
 
+const HOUSE_NUMBER = /^\d+[a-z]?([/-]\d+[a-z]?)*$/;
+const UNIT_WORDS = new Set(["ste", "unit", "apt", "floor", "fl", "level", "lvl", "shop", "kat", "piso"]);
+
 /**
- * Match key for the "number street" part of an address: house number and street
- * name, cut at the street type ("201 West 5th Street Suite 175" and "201 W 5th
- * St Ste 175" -> "201 w 5th"; "1601 South Lamar" and "1601 S Lamar Blvd" ->
- * "1601 s lamar"). Units in any style (Ste, #365, LR 160) come after the type and drop.
+ * Match key for an address's street part: its house number(s) and street-name
+ * words, order-free, so number-first ("201 W 5th St Ste 175") and number-after
+ * ("Brückenstraße 2", "C. de los Madrazo, 12", "Fethibey Cd. No:18") forms both
+ * key, and the same street written two ways keys the same. Number-first
+ * addresses are cut at the street type, so units in any style drop ("#365",
+ * "LR 160"). Postcode + city parts ("10117 Berlin", "TX 78701") are skipped.
+ * null when no part has both a number and a word (e.g. "Deira - Dubai").
  */
 export function streetLine(a: string | null | undefined): string | null {
-  // the first comma part with a house number ("Corazón, 1000 E 5th St" -> the second)
-  const part = (a ?? "").split(",").find((p) => /\d/.test(p) && !/^\s*[a-z]{2}\s+\d{5}/i.test(p));
-  const n = normAddress(part);
-  if (!n) return null;
-  const tokens = n.split(" ");
-  const start = tokens.findIndex((t) => /^\d+[a-z]?(-\d+)?$/.test(t)); // the house number
-  if (start < 0) return null;
-  const out = [tokens[start]];
-  for (const t of tokens.slice(start + 1)) {
-    if (STREET_TYPES.has(t)) break;
-    out.push(t);
+  if (!a) return null;
+  const text = a
+    .normalize("NFKC")
+    .replace(/[\u2010-\u2015\u2212\uFF0D]/g, "-") // dashes and minus signs (Japanese chome numbers)
+    .replace(/〒\s*\d{3}-\d{4}/g, " ")
+    .replace(/(^|\s)b?\d+f(?=\s|$)/gi, " "); // floors: "2F", "B1F"
+  const segs: string[] = [];
+  for (const raw of text.split(/,| - /)) {
+    const seg = raw.trim();
+    if (!seg) continue;
+    // a bare house number belongs to the street before it ("C. de los Madrazo, 12")
+    if (segs.length && /^(no[:.]?\s*)?\d+[a-z]?([/-]\d+[a-z]?)*$/i.test(seg)) segs[segs.length - 1] += ` ${seg}`;
+    else segs.push(seg);
   }
-  // no street type: drop a trailing unit number ("1717 w 6th 365")
-  while (out.length > 2 && /^\d+$/.test(out[out.length - 1])) out.pop();
-  return out.length > 1 ? out.join(" ") : null;
+  for (let i = 0; i < segs.length; i++) {
+    if (/^[a-z]{2}\s+\d{5}/i.test(segs[i])) continue; // "TX 78701"
+    const n = normAddress(segs[i].replace(/\bno[:.]?\s*(?=\d)/gi, " "));
+    if (!n) continue;
+    let tokens = n.split(" ");
+    const typed = tokens.some((t) => STREET_TYPES.has(t));
+    if (HOUSE_NUMBER.test(tokens[0])) {
+      const cut = tokens.findIndex((t, j) => j > 0 && STREET_TYPES.has(t));
+      if (cut > 0) tokens = tokens.slice(0, cut);
+      while (tokens.length > 2 && /^\d+$/.test(tokens[tokens.length - 1])) tokens.pop();
+    }
+    const nums = tokens.filter((t) => HOUSE_NUMBER.test(t));
+    const words = tokens.filter((t) => !HOUSE_NUMBER.test(t) && /\p{L}/u.test(t) && !STREET_TYPES.has(t) && !UNIT_WORDS.has(t));
+    if (!nums.length || !words.length) continue;
+    // postcode + city ("10117 Berlin", "Riyadh 12274"), not "1000 E 5th St"
+    if (i > 0 && !typed && words.length <= 2 && nums.every((t) => /^\d{4,}$/.test(t))) continue;
+    return `${[...nums].sort().join(" ")} ${[...words].sort().join(" ")}`;
+  }
+  return null;
 }
 
 export function nameTokens(name: string | null | undefined): Set<string> {
