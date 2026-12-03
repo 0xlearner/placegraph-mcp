@@ -1,0 +1,27 @@
+name: country-check
+# One small Google Maps search in 5 countries a week (rotating, see scripts/country-check.mjs).
+# Needs the repository secret APIFY_TOKEN; skipped without it. Costs about $0.05 a week.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      countries:
+        description: "Comma-separated ISO codes (empty: this week's rotation)"
+        required: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          COUNTRIES: ${{ github.event.inputs.countries }}
+        run: |
+          if [ -z "$APIFY_TOKEN" ]; then echo "APIFY_TOKEN secret not set; skipping"; exit 0; fi
+          node scripts/country-check.mjs ${COUNTRIES:+--countries=$COUNTRIES}

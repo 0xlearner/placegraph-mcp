@@ -1,0 +1,770 @@
+[
+{
+"cc": "AF",
+"location": "Kabul, Afghanistan"
+},
+{
+"cc": "AL",
+"location": "Tirana, Albania"
+},
+{
+"cc": "DZ",
+"location": "Algiers, Algeria"
+},
+{
+"cc": "AD",
+"location": "Andorra la Vella, Andorra"
+},
+{
+"cc": "AO",
+"location": "Luanda, Angola"
+},
+{
+"cc": "AG",
+"location": "St. John's, Antigua and Barbuda"
+},
+{
+"cc": "AR",
+"location": "Buenos Aires, Argentina"
+},
+{
+"cc": "AM",
+"location": "Yerevan, Armenia"
+},
+{
+"cc": "AU",
+"location": "Canberra, Australia"
+},
+{
+"cc": "AT",
+"location": "Vienna, Austria"
+},
+{
+"cc": "AZ",
+"location": "Baku, Azerbaijan"
+},
+{
+"cc": "BS",
+"location": "Nassau, Bahamas"
+},
+{
+"cc": "BH",
+"location": "Manama, Bahrain"
+},
+{
+"cc": "BD",
+"location": "Dhaka, Bangladesh"
+},
+{
+"cc": "BB",
+"location": "Bridgetown, Barbados"
+},
+{
+"cc": "BY",
+"location": "Minsk, Belarus"
+},
+{
+"cc": "BE",
+"location": "Brussels, Belgium"
+},
+{
+"cc": "BZ",
+"location": "Belmopan, Belize"
+},
+{
+"cc": "BJ",
+"location": "Cotonou, Benin"
+},
+{
+"cc": "BT",
+"location": "Thimphu, Bhutan"
+},
+{
+"cc": "BO",
+"location": "La Paz, Bolivia"
+},
+{
+"cc": "BA",
+"location": "Sarajevo, Bosnia and Herzegovina"
+},
+{
+"cc": "BW",
+"location": "Gaborone, Botswana"
+},
+{
+"cc": "BR",
+"location": "Brasília, Brazil"
+},
+{
+"cc": "BN",
+"location": "Bandar Seri Begawan, Brunei"
+},
+{
+"cc": "BG",
+"location": "Sofia, Bulgaria"
+},
+{
+"cc": "BF",
+"location": "Ouagadougou, Burkina Faso"
+},
+{
+"cc": "BI",
+"location": "Bujumbura, Burundi"
+},
+{
+"cc": "CV",
+"location": "Praia, Cape Verde"
+},
+{
+"cc": "KH",
+"location": "Phnom Penh, Cambodia"
+},
+{
+"cc": "CM",
+"location": "Yaoundé, Cameroon"
+},
+{
+"cc": "CA",
+"location": "Ottawa, Canada"
+},
+{
+"cc": "CF",
+"location": "Bangui, Central African Republic"
+},
+{
+"cc": "TD",
+"location": "N'Djamena, Chad"
+},
+{
+"cc": "CL",
+"location": "Santiago, Chile"
+},
+{
+"cc": "CN",
+"location": "Beijing, China"
+},
+{
+"cc": "CO",
+"location": "Bogotá, Colombia"
+},
+{
+"cc": "KM",
+"location": "Moroni, Comoros"
+},
+{
+"cc": "CG",
+"location": "Brazzaville, Republic of the Congo"
+},
+{
+"cc": "CD",
+"location": "Kinshasa, DR Congo"
+},
+{
+"cc": "CR",
+"location": "San José, Costa Rica"
+},
+{
+"cc": "CI",
+"location": "Abidjan, Côte d'Ivoire"
+},
+{
+"cc": "HR",
+"location": "Zagreb, Croatia"
+},
+{
+"cc": "CY",
+"location": "Nicosia, Cyprus"
+},
+{
+"cc": "CZ",
+"location": "Prague, Czechia"
+},
+{
+"cc": "DK",
+"location": "Copenhagen, Denmark"
+},
+{
+"cc": "DJ",
+"location": "Djibouti, Djibouti"
+},
+{
+"cc": "DM",
+"location": "Roseau, Dominica"
+},
+{
+"cc": "DO",
+"location": "Santo Domingo, Dominican Republic"
+},
+{
+"cc": "EC",
+"location": "Quito, Ecuador"
+},
+{
+"cc": "EG",
+"location": "Cairo, Egypt"
+},
+{
+"cc": "SV",
+"location": "San Salvador, El Salvador"
+},
+{
+"cc": "GQ",
+"location": "Malabo, Equatorial Guinea"
+},
+{
+"cc": "ER",
+"location": "Asmara, Eritrea"
+},
+{
+"cc": "EE",
+"location": "Tallinn, Estonia"
+},
+{
+"cc": "SZ",
+"location": "Mbabane, Eswatini"
+},
+{
+"cc": "ET",
+"location": "Addis Ababa, Ethiopia"
+},
+{
+"cc": "FJ",
+"location": "Suva, Fiji"
+},
+{
+"cc": "FI",
+"location": "Helsinki, Finland"
+},
+{
+"cc": "FR",
+"location": "Paris, France"
+},
+{
+"cc": "GA",
+"location": "Libreville, Gabon"
+},
+{
+"cc": "GM",
+"location": "Banjul, Gambia"
+},
+{
+"cc": "GE",
+"location": "Tbilisi, Georgia"
+},
+{
+"cc": "DE",
+"location": "Berlin, Germany"
+},
+{
+"cc": "GH",
+"location": "Accra, Ghana"
+},
+{
+"cc": "GR",
+"location": "Athens, Greece"
+},
+{
+"cc": "GD",
+"location": "St. George's, Grenada"
+},
+{
+"cc": "GT",
+"location": "Guatemala City, Guatemala"
+},
+{
+"cc": "GN",
+"location": "Conakry, Guinea"
+},
+{
+"cc": "GW",
+"location": "Bissau, Guinea-Bissau"
+},
+{
+"cc": "GY",
+"location": "Georgetown, Guyana"
+},
+{
+"cc": "HT",
+"location": "Port-au-Prince, Haiti"
+},
+{
+"cc": "HN",
+"location": "Tegucigalpa, Honduras"
+},
+{
+"cc": "HU",
+"location": "Budapest, Hungary"
+},
+{
+"cc": "IS",
+"location": "Reykjavik, Iceland"
+},
+{
+"cc": "IN",
+"location": "New Delhi, India"
+},
+{
+"cc": "ID",
+"location": "Jakarta, Indonesia"
+},
+{
+"cc": "IQ",
+"location": "Baghdad, Iraq"
+},
+{
+"cc": "IE",
+"location": "Dublin, Ireland"
+},
+{
+"cc": "IL",
+"location": "Tel Aviv, Israel"
+},
+{
+"cc": "IT",
+"location": "Rome, Italy"
+},
+{
+"cc": "JM",
+"location": "Kingston, Jamaica"
+},
+{
+"cc": "JP",
+"location": "Tokyo, Japan"
+},
+{
+"cc": "JO",
+"location": "Amman, Jordan"
+},
+{
+"cc": "KZ",
+"location": "Astana, Kazakhstan"
+},
+{
+"cc": "KE",
+"location": "Nairobi, Kenya"
+},
+{
+"cc": "KI",
+"location": "Tarawa, Kiribati"
+},
+{
+"cc": "KW",
+"location": "Kuwait City, Kuwait"
+},
+{
+"cc": "KG",
+"location": "Bishkek, Kyrgyzstan"
+},
+{
+"cc": "LA",
+"location": "Vientiane, Laos"
+},
+{
+"cc": "LV",
+"location": "Riga, Latvia"
+},
+{
+"cc": "LB",
+"location": "Beirut, Lebanon"
+},
+{
+"cc": "LS",
+"location": "Maseru, Lesotho"
+},
+{
+"cc": "LR",
+"location": "Monrovia, Liberia"
+},
+{
+"cc": "LY",
+"location": "Tripoli, Libya"
+},
+{
+"cc": "LI",
+"location": "Vaduz, Liechtenstein"
+},
+{
+"cc": "LT",
+"location": "Vilnius, Lithuania"
+},
+{
+"cc": "LU",
+"location": "Luxembourg City, Luxembourg"
+},
+{
+"cc": "MG",
+"location": "Antananarivo, Madagascar"
+},
+{
+"cc": "MW",
+"location": "Lilongwe, Malawi"
+},
+{
+"cc": "MY",
+"location": "Kuala Lumpur, Malaysia"
+},
+{
+"cc": "MV",
+"location": "Malé, Maldives"
+},
+{
+"cc": "ML",
+"location": "Bamako, Mali"
+},
+{
+"cc": "MT",
+"location": "Valletta, Malta"
+},
+{
+"cc": "MH",
+"location": "Majuro, Marshall Islands"
+},
+{
+"cc": "MR",
+"location": "Nouakchott, Mauritania"
+},
+{
+"cc": "MU",
+"location": "Port Louis, Mauritius"
+},
+{
+"cc": "MX",
+"location": "Mexico City, Mexico"
+},
+{
+"cc": "FM",
+"location": "Palikir, Micronesia"
+},
+{
+"cc": "MD",
+"location": "Chișinău, Moldova"
+},
+{
+"cc": "MC",
+"location": "Monaco, Monaco"
+},
+{
+"cc": "MN",
+"location": "Ulaanbaatar, Mongolia"
+},
+{
+"cc": "ME",
+"location": "Podgorica, Montenegro"
+},
+{
+"cc": "MA",
+"location": "Rabat, Morocco"
+},
+{
+"cc": "MZ",
+"location": "Maputo, Mozambique"
+},
+{
+"cc": "MM",
+"location": "Yangon, Myanmar"
+},
+{
+"cc": "NA",
+"location": "Windhoek, Namibia"
+},
+{
+"cc": "NR",
+"location": "Yaren, Nauru"
+},
+{
+"cc": "NP",
+"location": "Kathmandu, Nepal"
+},
+{
+"cc": "NL",
+"location": "Amsterdam, Netherlands"
+},
+{
+"cc": "NZ",
+"location": "Wellington, New Zealand"
+},
+{
+"cc": "NI",
+"location": "Managua, Nicaragua"
+},
+{
+"cc": "NE",
+"location": "Niamey, Niger"
+},
+{
+"cc": "NG",
+"location": "Lagos, Nigeria"
+},
+{
+"cc": "MK",
+"location": "Skopje, North Macedonia"
+},
+{
+"cc": "NO",
+"location": "Oslo, Norway"
+},
+{
+"cc": "OM",
+"location": "Muscat, Oman"
+},
+{
+"cc": "PK",
+"location": "Karachi, Pakistan"
+},
+{
+"cc": "PW",
+"location": "Koror, Palau"
+},
+{
+"cc": "PS",
+"location": "Ramallah, Palestine"
+},
+{
+"cc": "PA",
+"location": "Panama City, Panama"
+},
+{
+"cc": "PG",
+"location": "Port Moresby, Papua New Guinea"
+},
+{
+"cc": "PY",
+"location": "Asunción, Paraguay"
+},
+{
+"cc": "PE",
+"location": "Lima, Peru"
+},
+{
+"cc": "PH",
+"location": "Manila, Philippines"
+},
+{
+"cc": "PL",
+"location": "Warsaw, Poland"
+},
+{
+"cc": "PT",
+"location": "Lisbon, Portugal"
+},
+{
+"cc": "QA",
+"location": "Doha, Qatar"
+},
+{
+"cc": "RO",
+"location": "Bucharest, Romania"
+},
+{
+"cc": "RU",
+"location": "Moscow, Russia"
+},
+{
+"cc": "RW",
+"location": "Kigali, Rwanda"
+},
+{
+"cc": "KN",
+"location": "Basseterre, Saint Kitts and Nevis"
+},
+{
+"cc": "LC",
+"location": "Castries, Saint Lucia"
+},
+{
+"cc": "VC",
+"location": "Kingstown, Saint Vincent and the Grenadines"
+},
+{
+"cc": "WS",
+"location": "Apia, Samoa"
+},
+{
+"cc": "SM",
+"location": "San Marino, San Marino"
+},
+{
+"cc": "ST",
+"location": "São Tomé, São Tomé and Príncipe"
+},
+{
+"cc": "SA",
+"location": "Riyadh, Saudi Arabia"
+},
+{
+"cc": "SN",
+"location": "Dakar, Senegal"
+},
+{
+"cc": "RS",
+"location": "Belgrade, Serbia"
+},
+{
+"cc": "SC",
+"location": "Victoria, Seychelles"
+},
+{
+"cc": "SL",
+"location": "Freetown, Sierra Leone"
+},
+{
+"cc": "SG",
+"location": "Singapore, Singapore"
+},
+{
+"cc": "SK",
+"location": "Bratislava, Slovakia"
+},
+{
+"cc": "SI",
+"location": "Ljubljana, Slovenia"
+},
+{
+"cc": "SB",
+"location": "Honiara, Solomon Islands"
+},
+{
+"cc": "SO",
+"location": "Mogadishu, Somalia"
+},
+{
+"cc": "ZA",
+"location": "Johannesburg, South Africa"
+},
+{
+"cc": "KR",
+"location": "Seoul, South Korea"
+},
+{
+"cc": "SS",
+"location": "Juba, South Sudan"
+},
+{
+"cc": "ES",
+"location": "Madrid, Spain"
+},
+{
+"cc": "LK",
+"location": "Colombo, Sri Lanka"
+},
+{
+"cc": "SD",
+"location": "Khartoum, Sudan"
+},
+{
+"cc": "SR",
+"location": "Paramaribo, Suriname"
+},
+{
+"cc": "SE",
+"location": "Stockholm, Sweden"
+},
+{
+"cc": "CH",
+"location": "Zurich, Switzerland"
+},
+{
+"cc": "TW",
+"location": "Taipei, Taiwan"
+},
+{
+"cc": "TJ",
+"location": "Dushanbe, Tajikistan"
+},
+{
+"cc": "TZ",
+"location": "Dar es Salaam, Tanzania"
+},
+{
+"cc": "TH",
+"location": "Bangkok, Thailand"
+},
+{
+"cc": "TL",
+"location": "Dili, Timor-Leste"
+},
+{
+"cc": "TG",
+"location": "Lomé, Togo"
+},
+{
+"cc": "TO",
+"location": "Nuku'alofa, Tonga"
+},
+{
+"cc": "TT",
+"location": "Port of Spain, Trinidad and Tobago"
+},
+{
+"cc": "TN",
+"location": "Tunis, Tunisia"
+},
+{
+"cc": "TR",
+"location": "Istanbul, Turkey"
+},
+{
+"cc": "TM",
+"location": "Ashgabat, Turkmenistan"
+},
+{
+"cc": "TV",
+"location": "Funafuti, Tuvalu"
+},
+{
+"cc": "UG",
+"location": "Kampala, Uganda"
+},
+{
+"cc": "UA",
+"location": "Kyiv, Ukraine"
+},
+{
+"cc": "AE",
+"location": "Dubai, United Arab Emirates"
+},
+{
+"cc": "GB",
+"location": "London, United Kingdom"
+},
+{
+"cc": "US",
+"location": "New York, United States"
+},
+{
+"cc": "UY",
+"location": "Montevideo, Uruguay"
+},
+{
+"cc": "UZ",
+"location": "Tashkent, Uzbekistan"
+},
+{
+"cc": "VU",
+"location": "Port Vila, Vanuatu"
+},
+{
+"cc": "VA",
+"location": "Vatican City, Vatican City"
+},
+{
+"cc": "VE",
+"location": "Caracas, Venezuela"
+},
+{
+"cc": "VN",
+"location": "Ho Chi Minh City, Vietnam"
+},
+{
+"cc": "YE",
+"location": "Sana'a, Yemen"
+},
+{
+"cc": "ZM",
+"location": "Lusaka, Zambia"
+},
+{
+"cc": "ZW",
+"location": "Harare, Zimbabwe"
+}
+]

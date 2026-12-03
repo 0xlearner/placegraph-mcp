@@ -19,6 +19,8 @@ Data comes from the [Google Maps Full Suite](https://apify.com/nextgensda/google
 | **Graph-backed recommendations** | "Best dentist open after 7 pm near downtown, and what else people consider" | `find_places`, `alternatives` |
 | **Entity resolution** | "Match these CRM accounts to their Google Maps listings" | `match_entities` |
 
+**[Coverage by country](COVERAGE.md)**: measured in 33 countries (every continent and script), checked weekly in five more on rotation.
+
 **[Worked examples](examples/README.md)**: one per use case, run from a plain prompt in Claude Code, with the tools it picked, its answer and the Apify cost ($0 to $0.47 each).
 
 ### Example: Austin coffee shops (December 2026)
@@ -127,6 +129,7 @@ npm install
 npm test            # offline: fixtures from real runs, reviewer data removed
 npm run build
 APIFY_TOKEN=... node scripts/live-smoke.mjs   # live, small runs (~$0.30)
+APIFY_TOKEN=... node scripts/country-check.mjs --countries=JP,BR   # live coverage check (~$0.01 a country)
 ```
 
 ## License
