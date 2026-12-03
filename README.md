@@ -39,6 +39,15 @@ A grid search (2 km cells, 10 km radius, 25 cells) found **411 unique places ins
 
 You need an [Apify API token](https://console.apify.com/settings/integrations). A free Apify account includes monthly credit.
 
+**Hosted (no install).** The server runs on Cloudflare Workers at `https://placegraph-mcp.rhat398.workers.dev/mcp` (Streamable HTTP). Send your Apify token as a bearer header; it's used for that request only and never stored or logged:
+
+```bash
+claude mcp add --transport http placegraph https://placegraph-mcp.rhat398.workers.dev/mcp \
+  --header "Authorization: Bearer apify_api_..."
+```
+
+Clients that can't set headers (claude.ai custom connectors, which use OAuth) aren't supported yet. Or run it locally:
+
 **Claude Code**
 
 ```bash
