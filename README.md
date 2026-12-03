@@ -35,6 +35,14 @@ Data comes from the [Google Maps Full Suite](https://apify.com/nextgensda/google
 
 A grid search (2 km cells, 10 km radius, 25 cells) found **411 unique places inside the circle (362 of them dental)**, where a single Google Maps search stops at about 120. Of the 190 dental practices with 50+ reviews, 13 are rated below 4.5. `enrich_leads` compares each of them with the places Google lists next to it. For example, a 4.5-star practice whose competitors have a median of 4.9 gets a high outreach score.
 
+## Directories
+
+Listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=placegraph) (`io.github.0xlearner/placegraph-mcp`) and on Glama:
+
+<a href="https://glama.ai/mcp/servers/0xlearner/placegraph-mcp"><img width="380" height="200" src="https://glama.ai/mcp/servers/0xlearner/placegraph-mcp/badge" alt="placegraph MCP server on Glama" /></a>
+
+On [Glama](https://glama.ai/mcp/servers/0xlearner/placegraph-mcp) you can browse the tools, check the server's quality score, and try it online in the [MCP Inspector](https://glama.ai/mcp/inspector) before installing.
+
 ## Install
 
 You need an [Apify API token](https://console.apify.com/settings/integrations). A free Apify account includes monthly credit.
