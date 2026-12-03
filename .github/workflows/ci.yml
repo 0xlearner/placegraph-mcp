@@ -16,3 +16,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Worker bundle (dry run)
+        run: npx -y wrangler@4.170.0 deploy --dry-run --outdir /tmp/worker-bundle

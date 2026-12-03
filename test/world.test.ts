@@ -51,6 +51,15 @@ describe("33 countries", () => {
     expect(keyed.length / all.length).toBeGreaterThan(0.75);
   });
 
+  it("matches names in any script by name alone (Hebrew, Bengali, Hangul, Greek, Cyrillic, Thai)", () => {
+    const nonLatin = countries.flatMap((cc) => world[cc].filter((p) => /[^\u0000-\u024F\s\d\p{P}\p{S}]/u.test(p.name ?? "")).map((p) => ({ cc, p })));
+    expect(nonLatin.length).toBeGreaterThan(5);
+    for (const { cc, p } of nonLatin) {
+      const { results } = matchRows(world[cc], [{ name: p.name }]);
+      expect(results[0].status, `${cc} ${p.name}`).not.toBe("unmatched");
+    }
+  });
+
   it.each(countries)("%s: a CRM row made from a listing matches it", (cc) => {
     const places = world[cc];
     const p = places.find((x) => x.phone || x.website)!;

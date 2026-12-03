@@ -235,24 +235,30 @@ export function streetLine(a: string | null | undefined): string | null {
   return null;
 }
 
+const NAME_STOP = new Set(["the", "and", "of", "at", "llc", "inc", "pc", "pllc", "co", "ltd", "gmbh", "sa", "srl"]);
+
+/** Name words in any script, lowercased, accents dropped ("Café Müller" -> cafe, muller). */
 export function nameTokens(name: string | null | undefined): Set<string> {
-  const stop = new Set(["the", "and", "of", "at", "llc", "inc", "pc", "pllc", "co", "&", "-", "|"]);
   return new Set(
     (name ?? "")
+      .normalize("NFKD")
+      .replace(/\p{M}/gu, "")
       .toLowerCase()
-      .replace(/[^a-z0-9 ]/g, " ")
-      .split(/\s+/)
-      .filter((t) => t && !stop.has(t)),
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .split(" ")
+      .filter((t) => t && !NAME_STOP.has(t)),
   );
 }
 
-export function nameSimilarity(a: string | null | undefined, b: string | null | undefined): number {
-  const x = nameTokens(a);
-  const y = nameTokens(b);
+export function jaccard(x: Set<string>, y: Set<string>): number {
   if (!x.size || !y.size) return 0;
   let inter = 0;
   for (const t of x) if (y.has(t)) inter++;
   return inter / (x.size + y.size - inter);
+}
+
+export function nameSimilarity(a: string | null | undefined, b: string | null | undefined): number {
+  return jaccard(nameTokens(a), nameTokens(b));
 }
 
 const UNIT_MS: Record<string, number> = {

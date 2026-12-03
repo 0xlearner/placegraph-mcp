@@ -21,7 +21,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "start": "node dist/stdio.js",
-    "prepare": "tsc -p tsconfig.json"
+    "prepare": "tsc -p tsconfig.json",
+    "dev:worker": "npx -y wrangler@4.170.0 dev",
+    "deploy": "npx -y wrangler@4.170.0 deploy"
   },
   "keywords": [
     "mcp",

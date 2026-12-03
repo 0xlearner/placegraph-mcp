@@ -4,7 +4,7 @@
  * (a practice's dentists, a chain's branches) is a hint, not a match.
  */
 
-import { nameSimilarity, normDomain, normPhone, phoneDigits, phonesMatch, streetLine, type Place } from "./util.js";
+import { jaccard, nameSimilarity, nameTokens, normDomain, normPhone, phoneDigits, phonesMatch, streetLine, type Place } from "./util.js";
 
 export interface CrmRow {
   id?: string;
@@ -45,6 +45,11 @@ export function matchRows(places: Place[], rows: CrmRow[]): { results: MatchResu
   const byPhone = index(places, (p) => normPhone(p.phone));
   const byDomain = index(places, (p) => normDomain(p.website));
   const byStreet = index(places, (p) => streetLine(p.address));
+  // name words -> places, so a row is compared only with places sharing a word
+  // (similarity >= 0.6 needs one); was every row x every place, 632 ms for 500 x 447
+  const placeWords = places.map((p) => nameTokens(p.name));
+  const byWord = new Map<string, number[]>();
+  placeWords.forEach((ws, i) => ws.forEach((w) => byWord.set(w, [...(byWord.get(w) ?? []), i])));
 
   const results: MatchResult[] = rows.map((row, i) => {
     const crm_id = row.id ?? String(i + 1);
@@ -66,7 +71,10 @@ export function matchRows(places: Place[], rows: CrmRow[]): { results: MatchResu
     add(domainHits, domainHits && domainHits.length > 1 ? "shared_domain" : "domain");
     add(street ? byStreet.get(street) : undefined, "street_address");
     if (row.name) {
-      for (const p of places) if (nameSimilarity(row.name, p.name) >= 0.6) add([p], "name");
+      const words = nameTokens(row.name);
+      const seen = new Set<number>();
+      for (const w of words) for (const i of byWord.get(w) ?? []) seen.add(i);
+      for (const i of seen) if (jaccard(words, placeWords[i]) >= 0.6) add([places[i]], "name");
     }
     if (!why.size) {
       const missing = [!row.phone && "phone", !row.website && "website", !row.address && "address"].filter(Boolean);
