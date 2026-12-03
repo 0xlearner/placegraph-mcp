@@ -37,7 +37,25 @@ export interface ServerOptions {
   actorId?: string;
   /** How long a run-starting tool waits for its runs before returning a job id (seconds). */
   defaultWaitSecs?: number;
+  /** Per-call limits for a constrained host (the free Cloudflare Worker); none for stdio. */
+  limits?: Limits;
 }
+
+/**
+ * Work caps for a host that can't run unbounded work per call. The server is
+ * created per request there, so counts are per call. Over a cap, a tool
+ * degrades (partial result + a note) instead of being cut off by the host.
+ */
+export interface Limits {
+  /** Outgoing requests per call (Workers free plan: 50). */
+  subrequests?: number;
+  /** Graph edges above which community detection (Louvain, the CPU-heavy step) is skipped. */
+  graphEdges?: number;
+  /** CRM rows per match_entities call. */
+  matchRows?: number;
+}
+
+export const HOSTED_NOTE = "on the hosted server (Cloudflare free plan) each call has a small CPU and request budget; the local server (npx -y github:0xlearner/placegraph-mcp) has none";
 
 const INSTRUCTIONS = `placegraph turns Google Maps data into a knowledge graph. Data comes from the "Google Maps Full Suite" actor on Apify, run on the user's Apify account (pay per event).
 
@@ -73,7 +91,20 @@ const maxCostArg = z.number().positive().max(100).optional().describe("Refuse to
 
 export function createServer(opts: ServerOptions): McpServer {
   const server = new McpServer({ name: "placegraph-mcp", version: VERSION }, { instructions: INSTRUCTIONS });
-  const apify = () => new Apify(opts.token() ?? "", opts.fetch, opts.actorId);
+  const limits = opts.limits ?? {};
+  let used = 0; // outgoing requests in this server's lifetime (per call on the hosted server)
+  const left = () => (limits.subrequests ?? Infinity) - used;
+  const baseFetch: FetchLike = opts.fetch ?? ((url, init) => fetch(url, init));
+  const counted: FetchLike = (url, init) => {
+    used++;
+    return baseFetch(url, init);
+  };
+  const apify = () => new Apify(opts.token() ?? "", counted, opts.actorId);
+  /** Communities unless the graph is over the host's budget (null then). */
+  const communitiesWithin = (graph: Parameters<typeof communities>[0], offCategory: boolean) =>
+    limits.graphEdges !== undefined && graph.size > limits.graphEdges ? null : communities(graph, { offCategory });
+  const tooBigNote = (graph: { size: number }) =>
+    `communities skipped: ${graph.size} edges is over this server's ${limits.graphEdges}-edge budget (${HOSTED_NOTE}). Anchors and alternatives still work; for clusters use fewer competitors_per_place or the local server.`;
   const defaultWait = opts.defaultWaitSecs ?? 45;
 
   // ---- job lifecycle ------------------------------------------------------------------
@@ -95,6 +126,10 @@ export function createServer(opts: ServerOptions): McpServer {
     if (estimate > limit) {
       return fail(`Estimated cost $${estimate} is above max_cost_usd ($${limit}). Lower the sizes or raise max_cost_usd.`, { estimate_usd: estimate });
     }
+    // starting N runs and checking them once takes ~2N requests (+ prices/owner)
+    if (2 * specs.length + 4 > left()) {
+      return fail(`This needs ${specs.length} actor runs, more than one call can start (${HOSTED_NOTE}). Use fewer candidates/routes per call, or the local server.`);
+    }
     const runs: JobRun[] = [];
     for (const s of specs) {
       const runCap = Math.max(0.01, Math.ceil(cost(s.events, p) * 100) / 100 + 0.01);
@@ -108,7 +143,8 @@ export function createServer(opts: ServerOptions): McpServer {
   async function runStates(client: Apify, runs: JobRun[], waitSecs: number): Promise<RunInfo[]> {
     const deadline = Date.now() + waitSecs * 1000;
     let states = await Promise.all(runs.map((r) => client.run(r.id, 0)));
-    while (states.some((s) => !TERMINAL.has(s.status)) && Date.now() < deadline) {
+    const reserve = 2 * runs.length + 3; // dataset reads + prices after the runs finish
+    while (states.some((s) => !TERMINAL.has(s.status)) && Date.now() < deadline && left() - states.filter((s) => !TERMINAL.has(s.status)).length >= reserve) {
       const left = Math.min(60, Math.ceil((deadline - Date.now()) / 1000));
       states = await Promise.all(runs.map((r, i) => (TERMINAL.has(states[i].status) ? states[i] : client.run(r.id, left))));
     }
@@ -135,6 +171,9 @@ export function createServer(opts: ServerOptions): McpServer {
     }
     if (!succeeded) {
       return fail("The actor runs failed.", { job_id: jobId, kind: job.kind, runs, charged_usd: spent });
+    }
+    if (2 * succeeded + 2 > left()) {
+      return fail(`The runs finished, but reading ${succeeded} datasets takes more requests than one call allows (${HOSTED_NOTE}). Call job_status(job_id) again (a fresh call has a full budget) or use the local server.`, { job_id: jobId, kind: job.kind, runs });
     }
     const result = await analyze(client, job, states);
     return text({
@@ -171,7 +210,7 @@ export function createServer(opts: ServerOptions): McpServer {
         const rows = await load(client, ok, GRAPH_FIELDS);
         const built = buildPasGraph(rows);
         const off = job.params.include_off_category === true;
-        const comms = communities(built.graph, { offCategory: off });
+        const comms = communitiesWithin(built.graph, off);
         let offNodes = 0;
         built.graph.forEachNode((_n, a) => {
           if (!a.in_category) offNodes++;
@@ -185,7 +224,9 @@ export function createServer(opts: ServerOptions): McpServer {
           seeds_without_pas: built.seedsWithoutPas,
           pas_far_dropped: built.farDropped, // PAS entries over 50 km from the listing place (other cities' branches), left out
           anchors: anchors(built.graph, { offCategory: off, limit: 10 }),
-          communities: { count: comms.count, modularity: comms.modularity, list: comms.communities, contested: comms.contested },
+          communities: comms
+            ? { count: comms.count, modularity: comms.modularity, list: comms.communities, contested: comms.contested }
+            : { skipped: tooBigNote(built.graph) },
           notes: [
             "anchors = places listed in the most PAS panels (the ones customers compare)",
             "communities come from Louvain on the PAS graph; name them from their members and categories",
@@ -707,11 +748,12 @@ export function createServer(opts: ServerOptions): McpServer {
         const { graph } = await graphOf(client, job);
         if (!graph.hasNode(a.place_id)) return fail("That place_id is not in this job's graph.");
         // same graph as the job's summary, so community ids match competitor_graph's
-        const comms = communities(graph, { offCategory: job.params.include_off_category === true });
+        const comms = communitiesWithin(graph, job.params.include_off_category === true);
         const me = graph.getNodeAttributes(a.place_id);
         const near = neighbourhood(graph, a.place_id, a.hops ?? 1).slice(0, a.limit ?? 15);
         return text({
-          place: { place_id: a.place_id, name: me.name, category: me.category, rating: me.rating, community: comms.membership.get(a.place_id) ?? null },
+          place: { place_id: a.place_id, name: me.name, category: me.category, rating: me.rating, community: comms?.membership.get(a.place_id) ?? null },
+          ...(comms ? {} : { note: tooBigNote(graph) }),
           alternatives: near.map((n) => {
             const x = graph.getNodeAttributes(n.place_id);
             return {
@@ -722,7 +764,7 @@ export function createServer(opts: ServerOptions): McpServer {
               review_count: x.review_count,
               address: x.address,
               hops: n.hops,
-              why: [n.listed_by_it && "in its PAS list", n.lists_it && "lists it in PAS", comms.membership.get(n.place_id) === comms.membership.get(a.place_id) && "same community"].filter(Boolean),
+              why: [n.listed_by_it && "in its PAS list", n.lists_it && "lists it in PAS", comms && comms.membership.get(n.place_id) === comms.membership.get(a.place_id) && "same community"].filter(Boolean),
               distance_m: me.coordinates && x.coordinates ? haversineM(me.coordinates, x.coordinates) : null,
             };
           }),
@@ -762,6 +804,9 @@ export function createServer(opts: ServerOptions): McpServer {
         const job = decodeJob(a.job_id);
         const client = apify();
         await requireFinished(client, job);
+        if (limits.matchRows !== undefined && a.rows.length > limits.matchRows) {
+          return fail(`${a.rows.length} rows is over this server's ${limits.matchRows} rows per call (${HOSTED_NOTE}). Send them in batches of ${limits.matchRows}; the job_id stays valid.`);
+        }
         const places = await load(client, allRuns(job).filter((r) => r.role !== "route"), PLACE_FIELDS);
         const { results, summary } = matchRows(places, a.rows as CrmRow[]);
         return text({ summary, join_keys: keyCoverage(places), results });
@@ -793,7 +838,7 @@ export function createServer(opts: ServerOptions): McpServer {
         await requireFinished(client, job);
         const { graph } = await graphOf(client, job);
         const off = a.include_off_category ?? job.params.include_off_category === true;
-        const { membership } = communities(graph, { offCategory: off });
+        const membership = communitiesWithin(graph, off)?.membership; // export without communities over budget
         let focus: { center: string; members: Set<string> } | undefined;
         if (a.focus_place_id) {
           if (!graph.hasNode(a.focus_place_id)) return fail("focus_place_id is not in this job's graph.");

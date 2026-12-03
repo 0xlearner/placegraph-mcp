@@ -129,6 +129,7 @@ Colour the nodes by `community` and size them by `listed_by`.
 - **Response times are approximate.** Google gives a review's date exactly, but the owner's reply only as "3 weeks ago". Latency is therefore reported in buckets (same day, within a week, within a month, later), and as `uncertain` when it can't be pinned to one.
 - **Other cities' branches.** A chain's panel can list its branches elsewhere. Entries more than 50 km from the place listing them are left out of the graph (`pas_far_dropped` counts them).
 - **Vacation rentals** that show up in nearby searches (e.g. "Studio with gym and pool") are dropped from site selection.
+- **Hosted server limits.** The hosted endpoint runs on Cloudflare's free plan, which gives each call a small CPU and request budget. Over it, tools degrade instead of failing: graphs over 600 links come back without clusters (anchors, alternatives and exports still work), `match_entities` takes 100 rows per call, `job_status` may answer "still running" sooner, and a call that would start more runs than one request can handle asks you to split it. The local server (`npx`) has no such limits.
 - The data is what Google Maps shows publicly. You're responsible for using it in line with applicable laws and Google's terms.
 
 ## Development

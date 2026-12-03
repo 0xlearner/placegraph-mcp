@@ -8,7 +8,15 @@
  */
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 
-import { createServer, VERSION, type ServerOptions } from "./server.js";
+import { createServer, VERSION, type Limits, type ServerOptions } from "./server.js";
+
+/**
+ * Cloudflare's free plan: 10 ms CPU and 50 subrequests per request. Measured
+ * 2026-12-03: a 213-place / 505-edge graph's analysis took 17 ms CPU and ran;
+ * match_entities costs ~0.07 ms per row. Over these, tools degrade instead of
+ * being cut off (error 1102).
+ */
+export const HOSTED_LIMITS: Limits = { subrequests: 45, graphEdges: 600, matchRows: 100 };
 
 export interface Env {
   /** Seconds a run-starting tool waits before returning a job id (default 45). */
@@ -60,7 +68,7 @@ export async function handle(request: Request, env: Env = {}, fetchImpl?: Server
   }
 
   const token = bearer(request);
-  const server = createServer({ token: () => token, fetch: fetchImpl, defaultWaitSecs: Number(env.DEFAULT_WAIT_S ?? 45) });
+  const server = createServer({ token: () => token, fetch: fetchImpl, defaultWaitSecs: Number(env.DEFAULT_WAIT_S ?? 45), limits: HOSTED_LIMITS });
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);
   try {
