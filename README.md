@@ -21,6 +21,8 @@ Data comes from the [Google Maps Full Suite](https://apify.com/nextgensda/google
 
 **[Coverage by country](COVERAGE.md)**: measured in 33 countries (every continent and script), checked weekly in five more on rotation.
 
+**[How it's built](https://nextgensda.com/writing/how-to-build-an-mcp-server/)**: the write-up on building and hosting this MCP server, with scaling, reliability and a cost breakdown.
+
 **[Worked examples](examples/README.md)**: one per use case, run from a plain prompt in Claude Code, with the tools it picked, its answer and the Apify cost ($0 to $0.47 each).
 
 ### Example: Austin coffee shops (December 2026)
